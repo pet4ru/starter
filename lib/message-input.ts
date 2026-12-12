@@ -1,4 +1,4 @@
-import type { MessageInputType } from './schema';
+import { MessageInput, type MessageInputType } from './schema';
 
 export type ParseResult =
   | { ok: true; value: MessageInputType }
@@ -8,6 +8,18 @@ export type ParseResult =
  * TODO 2 (5–10 минут). MessageInput.safeParse — по аналогии с parsePost.
  * Тесты: lib/message-input.test.ts.
  */
-export function parseMessage(_raw: unknown): ParseResult {
-  return { ok: false, error: 'not implemented' };
+export function parseMessage(raw: unknown): ParseResult {
+  const result = MessageInput.safeParse(raw);
+
+  if (!result.success) {
+    return {
+      ok: false,
+      error: result.error.issues[0].message,
+    };
+  }
+
+  return {
+    ok: true,
+    value: result.data,
+  };
 }
