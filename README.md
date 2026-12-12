@@ -33,7 +33,7 @@ npm i
 npm run dev                       # http://localhost:3000
 ```
 
-Локальный стенд: **http://pet4ru-starter.tech:3000/**. `npm test` — красный (9 падений): это задачи.
+Локально: **http://localhost:3000**. Общий стенд: **http://pet4ru-starter.tech:3000/**. В исходном `develop` четыре из девяти базовых тестов падают до реализации задач.
 
 Всё в контейнерах (прод): `docker compose -f compose.prod.yml up -d --build`.
 
@@ -45,10 +45,14 @@ npm run dev                       # http://localhost:3000
 | 2 | `lib/message-input.ts` | `parseMessage` через `MessageInput.safeParse` | 5–10 |
 | 3 | `lib/sse.ts` | `formatSse`: `data: <json>\n\n` | 5–10 |
 
+## Фича Эпсилон: сортировка постов
+
+На главной странице можно сортировать посты по дате (по умолчанию, новые сверху) или по заголовку. Выбор сохраняется в параметре URL `sort`; допустимые значения — `date` и `title`, неизвестные значения возвращают сортировку по дате. API поддерживает те же параметры, например `GET /api/posts?sort=title`.
+
 ## Проверки
 
 ```bash
-npm test           # 9 тестов: 3 задачи → зелёные
+npm test           # 9 базовых тестов и 3 теста сортировки
 npm run typecheck
 npm run build
 bash scripts/acceptance.sh
