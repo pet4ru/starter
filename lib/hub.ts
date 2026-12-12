@@ -1,13 +1,40 @@
 import type { Message } from './types';
 
 type Listener = (message: Message) => void;
+type PresenceListener = (count: number) => void;
 
-// В одном инстансе достаточно Set; при нескольких инстансах нужен Redis/pub-sub
 const listeners = new Set<Listener>();
+const presenceListeners = new Set<PresenceListener>();
+
+function notifyPresence() {
+  const count = listeners.size;
+
+  for (const listener of presenceListeners) {
+    try {
+      listener(count);
+    } catch {
+      // слушатель мог отключиться
+    }
+  }
+}
 
 export function subscribe(listener: Listener): () => void {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  notifyPresence();
+
+  return () => {
+    if (listeners.delete(listener)) {
+      notifyPresence();
+    }
+  };
+}
+
+export function subscribePresence(listener: PresenceListener): () => void {
+  presenceListeners.add(listener);
+
+  return () => {
+    presenceListeners.delete(listener);
+  };
 }
 
 export function publish(message: Message): void {
@@ -15,7 +42,7 @@ export function publish(message: Message): void {
     try {
       listener(message);
     } catch {
-      // слушатель мог отключиться — не роняем остальных
+      // слушатель мог отключиться
     }
   }
 }
