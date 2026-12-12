@@ -6,6 +6,7 @@ import type { Message } from '@/lib/types';
 export function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<'connecting' | 'online' | 'offline'>('connecting');
+  const [onlineCount, setOnlineCount] = useState(0);
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -18,10 +19,14 @@ export function Chat() {
     source.onmessage = (event) => {
       const data = JSON.parse(event.data) as
         | { type: 'ready' }
+        | { type: 'presence'; count: number }
         | { type: 'message' } & Message;
       if (data.type === 'message') {
         setMessages((prev) => [...prev, data as Message]);
       }
+      if (data.type === 'presence') {
+        setOnlineCount(data.count);
+    }     
     };
     return () => source.close();
   }, []);
@@ -52,6 +57,8 @@ export function Chat() {
     <>
       <p className="muted">
         {status === 'online' ? 'онлайн' : status === 'connecting' ? 'подключение…' : 'нет соединения'}
+        {' · '}
+        Сейчас в чате: {onlineCount}
       </p>
       {error && <p className="error">Ошибка: {error}</p>}
 
