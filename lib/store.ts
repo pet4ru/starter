@@ -5,11 +5,25 @@ import type { Message, Post } from './types';
 const POST_COLUMNS = 'id, title, body, author, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
 
-export async function listPosts(): Promise<Post[]> {
+export async function listPosts(q?: string): Promise<Post[]> {
   await ensureDb();
+
+  const search = q?.trim();
+
+  if (!search) {
+    const { rows } = await pool.query(
+      `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    );
+    return rows as Post[];
+  }
+
   const { rows } = await pool.query(
-    `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    `SELECT ${POST_COLUMNS} FROM posts
+     WHERE title ILIKE $1 OR body ILIKE $1
+     ORDER BY created_at DESC`,
+    [`%${search}%`]
   );
+
   return rows as Post[];
 }
 
