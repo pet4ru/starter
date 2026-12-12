@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { PostForm } from '@/components/PostForm';
+import { PostSearch } from '@/components/PostSearch';
 import { listPosts } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
@@ -11,24 +11,7 @@ export default async function HomePage() {
     <section>
       <h1>Блог</h1>
       <PostForm />
-
-      {posts.length === 0 ? (
-        <p className="muted">Постов пока нет — создайте первый.</p>
-      ) : (
-        <ul className="posts">
-          {posts.map((post) => (
-            <li key={post.id} className="card">
-              <Link href={`/posts/${post.id}`}>
-                <h3>{post.title}</h3>
-              </Link>
-              <p className="muted">
-                {post.author} · {new Date(post.created_at).toLocaleString('ru-RU')}
-              </p>
-              <p>{post.body.slice(0, 160)}{post.body.length > 160 ? '…' : ''}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PostSearch initialPosts={posts} />
     </section>
   );
 }
