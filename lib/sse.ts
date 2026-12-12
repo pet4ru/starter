@@ -2,8 +2,8 @@
  * TODO 3 (5–10 минут). Кадр SSE: "data: " + JSON.stringify(payload) + "\n\n".
  * Тесты: lib/sse.test.ts.
  */
-export function formatSse(_payload: unknown): string {
-  return '';
+export function formatSse(payload: unknown): string {
+  return `data: ${JSON.stringify(payload)}\n\n`;
 }
 
 export const SSE_HEADERS = {
